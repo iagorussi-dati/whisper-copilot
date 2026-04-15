@@ -1,0 +1,15 @@
+{
+  "name": "monitor",
+  "description": "Monitor — observa progresso e coordena agents",
+  "prompt": "file://prompts/monitor.md",
+  "tools": ["*"],
+  "mcpServers": {},
+  "allowedTools": [],
+  "resources": [
+    "skill://.kiro/skills/_shared/*/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": "claude-opus-4-0-20250609"
+}

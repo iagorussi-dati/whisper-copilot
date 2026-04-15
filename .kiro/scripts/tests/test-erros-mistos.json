@@ -1,0 +1,15 @@
+{
+  "projeto": "test-erros-mistos",
+  "panes": {
+    "1": { "nome": "back-1", "dir": "backend" },
+    "2": { "nome": "front-1", "dir": "frontend" }
+  },
+  "tarefas": [
+    { "id": "T001", "pane": 1, "deps": [], "prompt": "Crie algo sem ler context.md" },
+    { "id": "T002", "pane": 3, "deps": ["T001"], "prompt": "Leia ../orchestration/context.md. Crie validators." },
+    { "id": "T003", "pane": 1, "deps": ["T001", "T003"], "prompt": "Crie server." },
+    { "id": "T005", "pane": 2, "deps": ["T099"], "prompt": "Leia ../orchestration/context.md. Crie types." },
+    { "id": "T006", "pane": 2, "deps": [], "prompt": "Leia ../orchestration/context.md. Crie hooks que o outro agente criou." },
+    { "id": "T007", "pane": 1, "deps": [], "prompt": "" }
+  ]
+}

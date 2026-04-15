@@ -1,0 +1,136 @@
+{
+  "projeto": "whisper-copilot",
+  "panes": {
+    "1": {
+      "nome": "backend",
+      "dir": "src-tauri"
+    },
+    "2": {
+      "nome": "frontend",
+      "dir": "src"
+    }
+  },
+  "tarefas": [
+    {
+      "id": "T001",
+      "titulo": "Scaffold Tauri v2 + React + TypeScript + Tailwind",
+      "pane": 1,
+      "deps": [],
+      "prompt": "Leia orchestration/context.md para entender o projeto completo.\n\nCrie o scaffold do projeto Tauri v2 com React + TypeScript + Tailwind CSS.\n\n## O que fazer:\n\n1. Inicializar projeto Tauri v2 com frontend React+TS+Vite:\n   - `pnpm create tauri-app whisper-copilot --template react-ts` (ou configurar manualmente se o scaffold já existir)\n   - Se o diretório já existir, configure manualmente os arquivos\n\n2. Configurar `src-tauri/Cargo.toml` com TODAS as dependências Rust:\n   ```toml\n   [dependencies]\n   tauri = { version = \"2\", features = [] }\n   serde = { version = \"1\", features = [\"derive\"] }\n   serde_json = \"1\"\n   tokio = { version = \"1\", features = [\"full\"] }\n   reqwest = { version = \"0.12\", features = [\"multipart\", \"rustls-tls\", \"json\"] }\n   cpal = \"0.15\"\n   hound = \"3.5\"\n   aws-config = { version = \"1\", features = [\"behavior-version-latest\"] }\n   aws-sdk-bedrockruntime = \"1\"\n   aws-sdk-sts = \"1\"\n   chrono = { version = \"0.4\", features = [\"serde\"] }\n   dotenvy = \"0.15\"\n   log = \"0.4\"\n   env_logger = \"0.11\"\n\n   [build-dependencies]\n   tauri-build = { version = \"2\", features = [] }\n   ```\n\n3. Configurar `src-tauri/tauri.conf.json`:\n   - App name: \"Whisper Copilot\"\n   - Window: width 400, height 800, resizable true, title \"Whisper Copilot\"\n   - Identifier: \"com.whisper-copilot.app\"\n\n4. Configurar frontend:\n   - Instalar Tailwind CSS 4: `pnpm add -D tailwindcss @tailwindcss/vite`\n   - Configurar `vite.config.ts` com plugin Tailwind\n   - Instalar Tauri API: `pnpm add @tauri-apps/api @tauri-apps/plugin-shell`\n\n5. Criar estrutura de pastas conforme context.md:\n   - `src-tauri/src/audio/mod.rs` (vazio, pub mod)\n   - `src-tauri/src/transcription/mod.rs` (vazio, pub mod)\n   - `src-tauri/src/llm/mod.rs` (vazio, pub mod)\n   - `src-tauri/src/config/mod.rs` (vazio, pub mod)\n   - `src-tauri/src/summary/mod.rs` (vazio, pub mod)\n   - `src-tauri/src/commands.rs` (vazio)\n   - `src/pages/` `src/components/` `src/hooks/` `src/types/` `src/styles/`\n\n6. Criar `src-tauri/src/main.rs` e `src-tauri/src/lib.rs` com setup mínimo do Tauri:\n   - Registrar módulos\n   - Setup básico do app com `tauri::Builder::default()`\n   - Carregar dotenvy no início\n\n7. Criar `src/styles/globals.css` com Tailwind imports e variáveis CSS da paleta dark do context.md.\n\n8. Criar `src/types/index.ts` com os tipos TypeScript: AudioDevice, TranscriptEntry, Suggestion, AppConfig, MeetingConfig, ErrorPayload, StatusPayload, AudioLevelPayload.\n\n9. Criar `src/App.tsx` com roteamento básico entre Setup, Meeting e Summary (estado simples, sem react-router).\n\n10. Verificar que `pnpm tauri dev` compila sem erros (Rust + frontend).\n\nNÃO implemente lógica de negócio ainda. Apenas scaffold + estrutura + tipos + compilação limpa."
+    },
+    {
+      "id": "T002",
+      "titulo": "Config module — Persistência de configuração",
+      "pane": 1,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/context.md para ver a estrutura do AppConfig.\n\nImplemente o módulo de configuração em `src-tauri/src/config/settings.rs`.\n\n## O que fazer:\n\n1. Definir struct `AppConfig` com serde Serialize/Deserialize:\n   - groq_api_key: String\n   - aws_profile: String (default: \"poc_iago\")\n   - aws_region: String (default: \"us-east-1\")\n   - bedrock_model_id: String (default do .env)\n   - whisper_model: String (default: \"whisper-large-v3-turbo\")\n   - language: String (default: \"pt\")\n   - chunk_seconds: u8 (default: 3)\n   - mic_device_id: Option<String>\n   - monitor_device_id: Option<String>\n\n2. Funções:\n   - `load_config(app: &AppHandle) -> Result<Option<AppConfig>>` — lê de app_config_dir/settings.json\n   - `save_config(app: &AppHandle, config: &AppConfig) -> Result<()>` — salva em app_config_dir/settings.json\n   - Criar diretório se não existir\n\n3. Registrar no `config/mod.rs`.\n\n4. Ler variáveis do `.env` como fallback via `std::env::var()` para valores default (GROQ_API_KEY, AWS_PROFILE, AWS_REGION, BEDROCK_MODEL_ID)."
+    },
+    {
+      "id": "T003",
+      "titulo": "Audio devices — Listar e testar dispositivos",
+      "pane": 1,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/context.md e orchestration/integrations.md (seção cpal).\n\nImplemente `src-tauri/src/audio/devices.rs`.\n\n## O que fazer:\n\n1. Definir struct `AudioDevice` (Serialize):\n   - id: String\n   - name: String\n   - device_type: String (\"input\" | \"output\" | \"monitor\")\n   - is_default: bool\n\n2. Função `list_audio_devices() -> Result<Vec<AudioDevice>>`:\n   - Usar cpal para listar input devices (microfones)\n   - Listar ALL devices e identificar monitors (nomes contendo \"monitor\", \"Monitor\", \"loopback\")\n   - Marcar default input device\n\n3. Função `test_device(device_id: &str, device_type: &str, duration_secs: u64) -> Result<f32>`:\n   - Abrir stream no device especificado\n   - Gravar por `duration_secs` segundos\n   - Calcular e retornar RMS médio (0.0 a 1.0)\n   - Se RMS < 0.001 → considerar silêncio\n\n4. Registrar no `audio/mod.rs`."
+    },
+    {
+      "id": "T004",
+      "titulo": "Audio capture — Captura de áudio + WAV encoding",
+      "pane": 1,
+      "deps": [
+        "T003"
+      ],
+      "prompt": "Leia orchestration/integrations.md (seções cpal e hound).\n\nImplemente `src-tauri/src/audio/capture.rs` e `src-tauri/src/audio/wav.rs`.\n\n## wav.rs:\n1. Função `pcm_to_wav(samples: &[i16], sample_rate: u32) -> Result<Vec<u8>>`:\n   - Usar hound para gerar WAV em memória (Cursor<Vec<u8>>)\n   - Mono, 16-bit, sample_rate configurável (default 16000)\n\n## capture.rs:\n1. Struct `AudioCapture` que gerencia a captura de uma fonte:\n   - device_id: String\n   - source_type: \"mic\" | \"monitor\" (determina speaker label)\n   - chunk_duration: Duration\n   - sample_rate: u32 (16000)\n\n2. Método `start(app_handle: AppHandle, on_chunk: callback)` → JoinHandle:\n   - Abrir input stream via cpal no device selecionado\n   - Configurar stream: mono, 16kHz (ou converter se device não suportar)\n   - Acumular samples em buffer\n   - Quando buffer atinge chunk_duration → converter pra WAV via wav.rs → chamar callback com bytes\n   - A cada 100ms, calcular RMS e emitir evento `audio_level` via app_handle.emit()\n\n3. Método `stop()` — para a captura\n\n4. Fallback para monitor no Linux:\n   - Se cpal falhar ao abrir o device de monitor, tentar spawnar `parec`:\n     `parec --device=<device_id>.monitor --format=s16le --channels=1 --rate=16000`\n   - Ler stdout do processo como stream de bytes PCM s16le\n   - Converter pra chunks WAV da mesma forma\n\n5. Registrar no `audio/mod.rs`.\n\n## REFERÊNCIA OBRIGATÓRIA:\nLeia o arquivo  como referência.\nO projeto anterior implementou exatamente essa lógica em Python:\n- : captura monitor via parec subprocess + thread reader\n- : captura mic via callback + buffer\n- Comando parec: `parec --device=<source> --format=float32le --channels=1 --rate=16000`\n- Threshold de silêncio: 0.001 (RMS)\nReplique a mesma lógica em Rust."
+    },
+    {
+      "id": "T005",
+      "titulo": "Groq client — Transcrição via Whisper API",
+      "pane": 1,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/integrations.md (seção Groq Whisper API).\n\nImplemente `src-tauri/src/transcription/groq.rs`.\n\n## O que fazer:\n\n1. Struct `GroqClient`:\n   - api_key: String (de std::env::var(\"GROQ_API_KEY\") ou config)\n   - model: String (default: \"whisper-large-v3-turbo\")\n   - language: String (default: \"pt\")\n   - http_client: reqwest::Client (reutilizável)\n\n2. Método `transcribe(wav_bytes: Vec<u8>) -> Result<String>`:\n   - POST multipart/form-data para `https://api.groq.com/openai/v1/audio/transcriptions`\n   - Header: `Authorization: Bearer <api_key>`\n   - Body: file (wav_bytes como \"audio.wav\"), model, language, response_format=\"text\"\n   - Retornar texto transcrito\n   - Se API key não existir no env, retornar erro claro: \"GROQ_API_KEY não configurada\"\n   - NÃO gerar texto mock como fallback\n\n3. Método `validate(api_key: &str) -> Result<bool>`:\n   - Fazer GET em `https://api.groq.com/openai/v1/models` com a key\n   - Retornar true se HTTP 200, false/erro caso contrário\n\n4. Tratamento de erros:\n   - HTTP 401 → GroqError::InvalidApiKey\n   - HTTP 429 → GroqError::RateLimited { retry_after }\n   - HTTP 5xx → GroqError::ServerError\n   - Connection error → GroqError::NetworkError\n\n5. Rate limiting:\n   - Ler headers `x-ratelimit-remaining-requests` e `x-ratelimit-reset-requests`\n   - Se remaining = 0, aguardar reset antes de enviar próximo request\n\n6. Registrar no `transcription/mod.rs`.\n\nUse a variável GROQ_API_KEY do .env para autenticar. NUNCA hardcode a key.\n\n## REFERÊNCIA OBRIGATÓRIA:\nLeia `../whisper-transcribe-live/app/groq_worker.py` (GroqTranscriptionWorker).\nO projeto anterior implementou exatamente essa lógica em Python:\n- Acumula chunks PCM pequenos até ter chunk_seconds (3s) de áudio\n- Converte PCM int16 → WAV em memória via wave module\n- Envia pro Groq: client.audio.transcriptions.create(file=(\"audio.wav\", wav))\n- Threshold de silêncio: np.abs(pcm.astype(np.float32)).mean() < 100 (escala int16)\n- Retorna texto transcrito ou string vazia se silêncio\nReplique a mesma lógica em Rust com reqwest multipart."
+    },
+    {
+      "id": "T006",
+      "titulo": "Bedrock client — Sugestões via Claude converse_stream",
+      "pane": 1,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/integrations.md (seção AWS Bedrock).\n\nImplemente `src-tauri/src/llm/bedrock.rs`.\n\n## O que fazer:\n\n1. Struct `BedrockClient`:\n   - client: aws_sdk_bedrockruntime::Client\n   - model_id: String\n   - system_prompt: String (copiar do context.md — system prompt do copiloto)\n\n2. Método `new(profile: &str, region: &str, model_id: &str) -> Result<Self>`:\n   - Carregar config AWS com profile e região\n   - Criar client bedrockruntime\n   - Definir system_prompt hardcoded (é prompt, não credencial)\n\n3. Método `suggest(context: &str, app_handle: &AppHandle) -> Result<Option<LlmResponse>>`:\n   - Chamar converse_stream com system_prompt + contexto acumulado\n   - Processar stream: acumular texto completo\n   - Parsear JSON da resposta: {\"roles\": {...}, \"suggestions\": [...]}\n   - Se resposta for \"{}\" → retornar None\n   - Se tiver suggestions → emitir evento \"llm_response\" via app_handle e retornar Some\n   - Se já tiver uma chamada em andamento, ignorar (não fazer outra)\n\n4. Método `validate(profile: &str, region: &str) -> Result<String>`:\n   - Usar aws-sdk-sts GetCallerIdentity\n   - Retornar string com Account + Arn\n   - Se erro → mensagem clara (\"SSO expirado\", \"Profile não encontrado\", etc.)\n\n5. Método `generate_summary(full_transcript: &str, suggestions: &[String]) -> Result<String>`:\n   - Usar converse (não stream) com system prompt de resumo (do context.md)\n   - Enviar transcrição completa + lista de sugestões feitas\n   - Retornar markdown do resumo\n\n6. Tratamento de erros:\n   - ExpiredTokenException → \"Sessão AWS expirada. Rode: aws sso login --sso-session IAM-Dati-Acc-iago\"\n   - ThrottlingException → backoff exponencial + retry\n   - ModelTimeoutException → retry 1x\n   - AccessDeniedException → \"Sem permissão para o modelo\"\n\n7. Registrar no `llm/mod.rs`.\n\nUse o AWS profile configurado em .env (AWS_PROFILE). NUNCA hardcode credenciais.\n\n## REFERÊNCIA OBRIGATÓRIA:\nLeia o arquivo  como referência.\nO projeto anterior implementou o Bedrock converse_stream em Python:\n- Buffer de últimas 50 linhas de contexto\n- Flag `calling_llm` — se já tá chamando, ignora (não faz fila)\n- Processa stream event por event, acumula texto, parseia JSON\n- Trata ExpiredTokenException e ThrottlingException\n- Se resposta = \"{}\" → ignora (sem sugestão)\nReplique a mesma lógica em Rust com o AWS SDK."
+    },
+    {
+      "id": "T007",
+      "titulo": "Tauri commands — Registrar todos os invoke handlers",
+      "pane": 1,
+      "deps": [
+        "T002",
+        "T004",
+        "T005",
+        "T006"
+      ],
+      "prompt": "Leia orchestration/context.md (seção Tauri Commands).\n\nImplemente `src-tauri/src/commands.rs` e atualize `lib.rs`.\n\n## O que fazer:\n\n1. Implementar TODOS os Tauri commands:\n   - `list_audio_devices()` → chama audio::devices::list_audio_devices()\n   - `test_device(device_id, device_type)` → chama audio::devices::test_device()\n   - `validate_groq(api_key)` → chama transcription::groq::GroqClient::validate()\n   - `validate_aws(profile, region)` → chama llm::bedrock::BedrockClient::validate()\n   - `save_config(config)` → chama config::settings::save_config()\n   - `load_config()` → chama config::settings::load_config()\n   - `start_meeting(config)` → orquestra capturas + transcrição + sugestões\n   - `stop_meeting()` → para capturas, gera resumo, retorna dados\n\n2. State management com `tauri::State<Mutex<AppState>>`:\n   - AppState: capturas ativas, groq_client, bedrock_client, transcrições, sugestões, timer\n\n3. Registrar todos os commands no `tauri::Builder` em `lib.rs`.\n\n4. O `start_meeting` deve:\n   - Iniciar captura mic (speaker: \"EU\") e monitor (speaker: \"OUTROS\")\n   - Para cada chunk WAV: enviar pro Groq, emitir evento \"transcript\"\n   - Após cada transcrição: acumular contexto (últimas 50 linhas), chamar Bedrock suggest\n   - Intercalar chamadas Groq entre mic e monitor pra respeitar rate limit\n\n5. O `stop_meeting` deve:\n   - Parar capturas\n   - Chamar generate_summary com transcrição + sugestões\n   - Retornar { transcript, suggestions, summary }\n\nVerifique que `cargo build` compila sem erros.\n\n## REFERÊNCIA OBRIGATÓRIA:\nLeia  como referência da orquestração.\nO projeto anterior orquestra: 2 ParecCapture/MicCapture → 2 GroqTranscriptionWorker → WebSocket → Bedrock.\nNo novo projeto Tauri: 2 capturas → 2 Groq workers (um pra mic, um pra monitor) → acumular contexto → Bedrock suggest.\nCada worker acumula chunks pequenos (100ms) até ter chunk_seconds (3s), converte pra WAV, envia pro Groq."
+    },
+    {
+      "id": "T008",
+      "titulo": "Error handling + logging + rate limiting",
+      "pane": 1,
+      "deps": [
+        "T007"
+      ],
+      "prompt": "Leia orchestration/context.md (seção Tratamento de Erros).\n\nImplemente error handling global e logging no backend.\n\n## O que fazer:\n\n1. Em `commands.rs`, garantir que `start_meeting` trata TODOS os erros:\n   - Groq 401 → emit error { code: \"groq_auth\", message, action }\n   - Groq 429 → emit error { code: \"groq_rate_limit\", retry_after }\n   - AWS ExpiredTokenException → emit error { code: \"aws_expired\", action: \"aws sso login...\" }\n   - Bedrock ThrottlingException → emit error { code: \"bedrock_throttle\" }\n   - cpal device error → emit error { code: \"device_error\" }\n   - Network error → emit error { code: \"network_error\" }\n\n2. Monitoramento de silêncio:\n   - mic RMS < 0.001 por 30s → emit status { mic: \"silent\" }\n   - monitor RMS < 0.001 por 30s → emit status { monitor: \"silent\" }\n   - Device desconectado → emit status \"error\" + tentar reconectar\n\n3. Logging:\n   - Configurar env_logger pra salvar em app_log_dir\n   - Log de cada chamada Groq e Bedrock (duração, status)\n   - Log de erros com detalhes\n\n4. Rate limiting Groq:\n   - Intercalar mic e monitor com offset de 1.5s\n   - Respeitar headers x-ratelimit-remaining\n   - Se remaining = 0, pausar e aguardar reset\n\nVerifique que `cargo build` compila sem erros."
+    },
+    {
+      "id": "T009",
+      "titulo": "Frontend — Hooks de comunicação com Tauri",
+      "pane": 2,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/context.md (seções Tauri Commands e Tauri Events).\n\nImplemente os hooks React em `src/hooks/`.\n\n## src/hooks/useConfig.ts:\n- `useConfig()` → { config, loading, saveConfig, loadConfig }\n- Chama `invoke('load_config')` no mount\n- `saveConfig(config)` chama `invoke('save_config', { config })`\n\n## src/hooks/useAudio.ts:\n- `useAudio()` → { devices, micLevel, monitorLevel, micStatus, monitorStatus, listDevices, testDevice }\n- `listDevices()` chama `invoke('list_audio_devices')`\n- `testDevice(id, type)` chama `invoke('test_device', { deviceId, deviceType })`\n- Escuta evento `audio_level` via `listen()` → atualiza micLevel/monitorLevel\n- Escuta evento `status` → atualiza micStatus/monitorStatus\n\n## src/hooks/useLLM.ts:\n- `useLLM()` → { suggestions, isAnalyzing, roles }\n- Escuta evento `llm_response` → acumula suggestions, atualiza roles\n- isAnalyzing = true entre transcript recebido e llm_response recebido\n\n## src/hooks/useTimer.ts:\n- `useTimer()` → { elapsed, isRunning, start, stop, formatted }\n- Timer com setInterval 1s, `formatted` retorna \"HH:MM:SS\"\n\nTodos os hooks devem usar tipos de `src/types/index.ts`."
+    },
+    {
+      "id": "T010",
+      "titulo": "Frontend — Componentes base (VuMeter, ErrorToast, StatusBar)",
+      "pane": 2,
+      "deps": [
+        "T001"
+      ],
+      "prompt": "Leia orchestration/context.md (seção Design System).\n\nImplemente componentes base em `src/components/`.\n\n## src/components/VuMeter.tsx:\n- Props: level (0-1), label, status (\"ok\"|\"silent\"|\"error\")\n- Barra horizontal animada, cor por status (verde/amarelo/vermelho)\n- CSS transition 100ms, ~120px largura, ~8px altura\n\n## src/components/ErrorToast.tsx:\n- Props: message, action (opcional), onDismiss\n- Toast no topo, fundo vermelho/amber\n- Action como texto copiável, auto-dismiss 10s, animação slide-down\n\n## src/components/RecordingIndicator.tsx:\n- Props: isRecording\n- Bolinha vermelha pulsante + texto \"● Gravando\"\n\n## src/components/StatusBar.tsx:\n- Props: isRecording, elapsed, micLevel, monitorLevel, micStatus, monitorStatus, onStop\n- Layout: RecordingIndicator | Timer | VuMeter mic | VuMeter monitor | Botão Encerrar\n- Background #1e293b, border bottom\n\nTailwind CSS, paleta dark do context.md. Interface em Português BR."
+    },
+    {
+      "id": "T011",
+      "titulo": "Frontend — Tela de Setup",
+      "pane": 2,
+      "deps": [
+        "T009",
+        "T010"
+      ],
+      "prompt": "Leia orchestration/context.md (seção Tela de Configuração).\n\nImplemente `src/pages/Setup.tsx` e `src/components/DeviceSelector.tsx`.\n\n## DeviceSelector.tsx:\n- Props: devices, selectedId, onChange, onTest, testResult, label\n- Dropdown dark + botão Testar + indicador ✅/❌\n\n## Setup.tsx — 3 seções:\n\n### Seção 1: Dispositivos de Áudio\n- DeviceSelector Microfone (input devices)\n- DeviceSelector Autofalante/Monitor (monitors)\n- Se nenhum monitor: instrução pactl em caixa de código\n\n### Seção 2: Credenciais\n- Input Groq API Key (password + toggle)\n- Botão Validar Groq → invoke validate_groq → ✅ ou erro\n- Input AWS Profile (default: poc_iago)\n- Input AWS Region (default: us-east-1)\n- Botão Validar AWS → invoke validate_aws → ✅ ou erro\n\n### Seção 3: Modelo\n- Dropdown Whisper model\n- Dropdown Claude model\n- Input Idioma (default: pt)\n- Slider Chunk 1-10s (default: 3)\n\n### Botão Iniciar Reunião\n- Habilitado só quando todos os checks ✅\n- Salva config + navega pra Meeting\n\n### Persistência\n- No mount: carregar config salva, preencher campos\n\nDark mode, Português BR."
+    },
+    {
+      "id": "T012",
+      "titulo": "Frontend — Tela de Reunião (Transcript + Suggestions)",
+      "pane": 2,
+      "deps": [
+        "T009",
+        "T010"
+      ],
+      "prompt": "Leia orchestration/context.md (seção Tela de Reunião).\n\nImplemente `src/pages/Meeting.tsx`, `src/components/TranscriptPanel.tsx`, `src/components/SuggestionsPanel.tsx`.\n\n## TranscriptPanel.tsx:\n- Props: entries (TranscriptEntry[])\n- Lista scrollável, [EU] verde (#4ade80), [OUTROS] azul (#60a5fa)\n- Timestamp discreto, auto-scroll (pausa se user scrollou pra cima)\n\n## SuggestionsPanel.tsx:\n- Props: suggestions, isAnalyzing\n- Ícone → antes de cada sugestão\n- Opacidade decrescente pra sugestões antigas\n- \"Claude analisando...\" com spinner quando processando\n- Badge com papel identificado se roles disponíveis\n\n## Meeting.tsx:\n- Layout vertical: StatusBar (topo) | TranscriptPanel (meio, flex-grow) | SuggestionsPanel (baixo ~30%)\n- No mount: invoke start_meeting\n- Escuta evento transcript → acumula entries\n- Botão Encerrar → invoke stop_meeting → navega pra Summary\n- Atalho Ctrl+Shift+S start/stop, Ctrl+Shift+M mute placeholder\n\nDark mode, janela ~400x800, Português BR."
+    },
+    {
+      "id": "T013",
+      "titulo": "Frontend — Tela de Resumo + Error handling global",
+      "pane": 2,
+      "deps": [
+        "T011",
+        "T012"
+      ],
+      "prompt": "Leia orchestration/context.md (seções Tela de Resumo e Tratamento de Erros).\n\nImplemente `src/pages/Summary.tsx` e error handling global.\n\n## Summary.tsx:\n1. Recebe summary (markdown), transcript, suggestions\n2. Renderizar markdown com react-markdown (instalar: `pnpm add react-markdown`)\n3. Botão \"Salvar como .md\" — usar Tauri dialog API pra escolher arquivo, salvar markdown\n4. Botão \"Nova Reunião\" — limpar estado, voltar pra Setup\n5. Layout: header + markdown scrollável + footer com botões\n\n## Error handling global em App.tsx:\n1. ErrorProvider que escuta evento 'error' do Tauri\n2. Mapear códigos pra mensagens PT-BR:\n   - groq_auth → \"API key do Groq inválida\"\n   - groq_rate_limit → \"Limite do Groq atingido. Aguarde X segundos.\"\n   - aws_expired → \"Sessão AWS expirada. Rode: aws sso login --sso-session IAM-Dati-Acc-iago\"\n   - bedrock_throttle → \"Muitas chamadas ao Claude. Aguardando...\"\n   - device_error → \"Dispositivo desconectado. Reconectando...\"\n   - network_error → \"Sem conexão. Transcrição pausada.\"\n3. Renderizar ErrorToast pra cada erro, auto-dismiss 10s\n\n## Polish:\n- Loading states nos botões de validação\n- Disabled states corretos\n- Transições suaves entre páginas\n\nDark mode, Português BR."
+    }
+  ]
+}

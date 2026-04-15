@@ -1,0 +1,12 @@
+{
+  "projeto": "test-ciclo",
+  "panes": {
+    "1": { "nome": "back-1", "dir": "backend" },
+    "2": { "nome": "front-1", "dir": "frontend" }
+  },
+  "tarefas": [
+    { "id": "T001", "pane": 1, "deps": ["T003"], "prompt": "Leia ../orchestration/context.md. Crie database." },
+    { "id": "T002", "pane": 2, "deps": ["T001"], "prompt": "Leia ../orchestration/context.md. Crie types." },
+    { "id": "T003", "pane": 1, "deps": ["T002"], "prompt": "Crie server." }
+  ]
+}

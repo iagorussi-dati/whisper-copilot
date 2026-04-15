@@ -1,0 +1,13 @@
+{
+  "projeto": "test-ordem-errada",
+  "panes": {
+    "1": { "nome": "back-1", "dir": "backend" },
+    "2": { "nome": "front-1", "dir": "frontend" }
+  },
+  "tarefas": [
+    { "id": "T001", "pane": 1, "deps": ["T002"], "prompt": "Leia ../orchestration/context.md. Crie server usando database." },
+    { "id": "T002", "pane": 1, "deps": [], "prompt": "Leia ../orchestration/context.md. Crie database." },
+    { "id": "T003", "pane": 2, "deps": [], "prompt": "Leia ../orchestration/context.md. Crie types e API client." },
+    { "id": "T004", "pane": 2, "deps": ["T003", "T001"], "prompt": "Crie hooks usando types que o outro agente criou." }
+  ]
+}

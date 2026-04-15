@@ -1,0 +1,92 @@
+{
+  "projeto": "test-saas-platform",
+  "panes": {
+    "1": { "nome": "back-api", "dir": "backend" },
+    "2": { "nome": "back-workers", "dir": "backend" },
+    "3": { "nome": "front-app", "dir": "frontend" },
+    "4": { "nome": "front-admin", "dir": "frontend" },
+    "5": { "nome": "infra", "dir": "infra" }
+  },
+  "tarefas": [
+    {
+      "id": "T001", "pane": 1, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/database/connection.ts com pool PostgreSQL. Crie migrations para: tenants, users, roles, permissions, user_roles, audit_logs, api_keys, subscriptions, invoices, usage_metrics. Seed com 3 tenants de exemplo."
+    },
+    {
+      "id": "T002", "pane": 2, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/validators/ com schemas Zod para: tenant (create/update), user (register/login/invite), role (create/assign), subscription (create/upgrade/cancel), api-key (create/rotate). Crie src/validators/common.ts com schemas reutilizáveis (pagination, date-range, uuid)."
+    },
+    {
+      "id": "T003", "pane": 3, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/types/ com interfaces Tenant, User, Role, Permission, Subscription, Invoice, UsageMetric, ApiKey, AuditLog, PaginatedResponse, AuthTokens. Crie src/api/client.ts com axios interceptor para JWT refresh. Crie src/api/auth.ts, src/api/tenants.ts, src/api/users.ts, src/api/billing.ts."
+    },
+    {
+      "id": "T004", "pane": 4, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie componentes UI: Button, Input, Select, Modal, DataTable (sortable, filterable, paginated), Badge, Avatar, Tabs, Card, Dropdown, CommandPalette, Breadcrumb. Layout: AdminLayout, TopNav, SideNav. Utils: formatters, date-helpers."
+    },
+    {
+      "id": "T005", "pane": 5, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie infra/terraform/main.tf com AWS provider. Crie modules: vpc, rds (PostgreSQL), elasticache (Redis), ecs-cluster, alb, s3, cloudfront, ses, cloudwatch. Crie infra/terraform/environments/dev.tfvars e prod.tfvars."
+    },
+    {
+      "id": "T006", "pane": 1, "deps": ["T001"],
+      "prompt": "Usando o database que você criou, crie src/index.ts com Express. Configure middleware: cors, helmet, compression, request-id, tenant-resolver (extrai tenant do header/subdomain), rate-limiter por tenant. Crie src/middleware/auth.ts (JWT + refresh tokens), src/middleware/rbac.ts (check permissions), src/middleware/audit.ts (log actions)."
+    },
+    {
+      "id": "T007", "pane": 1, "deps": ["T006", "T002"],
+      "prompt": "Usando o server e os validators que o outro agente criou, crie src/routes/auth.ts: POST /register, POST /login, POST /refresh, POST /logout, POST /forgot-password, POST /reset-password, POST /invite-user, POST /accept-invite. Crie src/routes/users.ts: GET /users, GET /users/:id, PUT /users/:id, DELETE /users/:id, PUT /users/:id/roles. Registre no index.ts."
+    },
+    {
+      "id": "T008", "pane": 2, "deps": ["T006", "T002"],
+      "prompt": "Leia src/index.ts para entender o server. Crie src/routes/tenants.ts: POST /tenants, GET /tenants/:id, PUT /tenants/:id, DELETE /tenants/:id (soft delete), GET /tenants/:id/usage. Crie src/routes/roles.ts: CRUD roles, GET /permissions, POST /roles/:id/permissions. NÃO mexa no index.ts."
+    },
+    {
+      "id": "T009", "pane": 2, "deps": ["T008"],
+      "prompt": "Crie src/routes/billing.ts: GET /subscriptions/plans, POST /subscriptions, PUT /subscriptions/:id/upgrade, POST /subscriptions/:id/cancel, GET /invoices, GET /invoices/:id/pdf. Crie src/routes/api-keys.ts: POST /api-keys, GET /api-keys, DELETE /api-keys/:id, POST /api-keys/:id/rotate. Registre tenants, roles, billing e api-keys no index.ts."
+    },
+    {
+      "id": "T010", "pane": 3, "deps": ["T003"],
+      "prompt": "Usando os tipos e API que você criou, crie hooks: useAuth (login, register, logout, refresh, useCurrentUser), useTenant (useTenant, useUpdateTenant), useUsers (useUsers, useInviteUser, useUpdateUser, useDeleteUser, useUpdateRoles), useBilling (usePlans, useSubscription, useUpgrade, useCancel, useInvoices)."
+    },
+    {
+      "id": "T011", "pane": 3, "deps": ["T010", "T004"],
+      "prompt": "Usando hooks e componentes UI, crie src/pages/LoginPage.tsx, src/pages/RegisterPage.tsx (com seleção de plano), src/pages/InviteAcceptPage.tsx. Crie src/components/auth/AuthGuard.tsx, src/components/auth/RoleGuard.tsx (check permission). Crie src/pages/DashboardPage.tsx (overview com usage metrics, recent activity, quick actions)."
+    },
+    {
+      "id": "T012", "pane": 4, "deps": ["T004"],
+      "prompt": "Usando os componentes UI que você criou, crie src/hooks/useAdmin.ts (useAllTenants, useTenantDetails, useSystemStats, useAuditLogs). Crie src/api/admin.ts com funções tipadas. Crie src/pages/admin/TenantsPage.tsx (DataTable com busca, filtros por status/plano, ações: view/suspend/delete)."
+    },
+    {
+      "id": "T013", "pane": 4, "deps": ["T012"],
+      "prompt": "Crie src/pages/admin/TenantDetailPage.tsx (info, usage, users, subscription, audit log). Crie src/pages/admin/SystemDashboardPage.tsx (total tenants, MRR, active users, API calls chart). Crie src/pages/admin/AuditLogsPage.tsx (DataTable com filtros por tenant/user/action/date)."
+    },
+    {
+      "id": "T014", "pane": 3, "deps": ["T011"],
+      "prompt": "Crie src/pages/settings/TeamPage.tsx (invite users, manage roles, remove members). Crie src/pages/settings/BillingPage.tsx (current plan, upgrade, invoices list, payment method). Crie src/pages/settings/ApiKeysPage.tsx (create, list, rotate, revoke). Crie src/pages/settings/AuditLogPage.tsx."
+    },
+    {
+      "id": "T015", "pane": 5, "deps": ["T005"],
+      "prompt": "Usando o terraform que você criou, crie infra/terraform/modules/ecs-service/ (task definition, service, auto-scaling, log group). Crie infra/terraform/modules/cicd/ (CodePipeline, CodeBuild, ECR). Crie infra/scripts/deploy.sh e infra/scripts/rollback.sh."
+    },
+    {
+      "id": "T016", "pane": 2, "deps": ["T009"],
+      "prompt": "Crie src/workers/usage-aggregator.ts (cron job que agrega usage_metrics por hora/dia/mês). Crie src/workers/invoice-generator.ts (gera invoices no início de cada ciclo). Crie src/workers/cleanup.ts (limpar tokens expirados, soft-deleted tenants > 30 dias). Registre workers no index.ts com node-cron."
+    },
+    {
+      "id": "T017", "pane": 1, "deps": ["T007"],
+      "prompt": "Crie src/routes/webhooks.ts: POST /webhooks/stripe (payment events), POST /webhooks/usage (external usage reporting). Crie src/services/metrics.ts (track API calls per tenant, storage usage, compute time). Crie src/routes/metrics.ts: GET /metrics/usage, GET /metrics/limits. Registre no index.ts."
+    },
+    {
+      "id": "T018", "pane": 5, "deps": ["T015"],
+      "prompt": "Crie infra/terraform/modules/monitoring/ (CloudWatch dashboards, alarms para CPU/memory/error-rate/latency). Crie infra/terraform/modules/waf/ (rate limiting, IP whitelist, SQL injection protection). Crie infra/terraform/outputs.tf com todos os endpoints e ARNs."
+    },
+    {
+      "id": "T019", "pane": 3, "deps": ["T014"],
+      "prompt": "Crie src/main.tsx e src/App.tsx com todas as rotas: /login, /register, /invite/:token, /dashboard, /settings/*, AuthGuard e RoleGuard nas rotas protegidas. Crie src/index.css com Tailwind. Crie src/contexts/TenantContext.tsx."
+    },
+    {
+      "id": "T020", "pane": 4, "deps": ["T013"],
+      "prompt": "Crie src/main.tsx e src/App.tsx do admin com rotas: /admin/tenants, /admin/tenants/:id, /admin/dashboard, /admin/audit-logs. AdminLayout com SideNav. Crie src/index.css com Tailwind."
+    }
+  ]
+}

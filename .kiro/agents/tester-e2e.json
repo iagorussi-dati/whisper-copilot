@@ -1,0 +1,16 @@
+{
+  "name": "tester-e2e",
+  "description": "Tester E2E — testes de integração e API",
+  "prompt": "file://prompts/tester.md",
+  "tools": ["*"],
+  "mcpServers": {},
+  "allowedTools": [],
+  "resources": [
+    "skill://.kiro/skills/_shared/*/SKILL.md",
+    "skill://.kiro/skills/testing/*/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": "claude-opus-4-0-20250609"
+}

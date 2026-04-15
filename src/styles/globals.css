@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent-eu: #4ade80;
+  --accent-outros: #60a5fa;
+  --error: #f87171;
+  --warning: #fbbf24;
+  --success: #34d399;
+  --recording: #ef4444;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+select,
+input[type="text"],
+input[type="password"] {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+select option {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+select option[value=""] {
+  color: #64748b;
+}

@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "name": "setup_sh",
+      "status": "pass",
+      "message": "setup.sh ok"
+    },
+    {
+      "name": "run_sh",
+      "status": "pass",
+      "message": "run.sh ok"
+    },
+    {
+      "name": "tasks_json",
+      "status": "pass",
+      "message": "tasks.json ok (2 panes)"
+    },
+    {
+      "name": "dev_agents",
+      "status": "pass",
+      "message": "Todos os 2 dev agents gerados"
+    },
+    {
+      "name": "reviewer_agent",
+      "status": "pass",
+      "message": "reviewer.json ok"
+    },
+    {
+      "name": "tester_agent",
+      "status": "pass",
+      "message": "tester.json ok"
+    },
+    {
+      "name": "prompts",
+      "status": "pass",
+      "message": "Prompts base ok"
+    },
+    {
+      "name": "skills",
+      "status": "pass",
+      "message": "Skills copiadas"
+    },
+    {
+      "name": "deps",
+      "status": "pass",
+      "message": "Dependências instaladas"
+    },
+    {
+      "name": "git",
+      "status": "pass",
+      "message": "Git init + tag estado-limpo ok"
+    }
+  ],
+  "ready": true
+}

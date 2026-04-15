@@ -1,0 +1,133 @@
+{
+  "projeto": "ecommerce-fullstack",
+  "panes": {
+    "1": { "nome": "back-1", "dir": "backend" },
+    "2": { "nome": "back-2", "dir": "backend" },
+    "3": { "nome": "back-3", "dir": "backend" },
+    "4": { "nome": "front-1", "dir": "frontend" },
+    "5": { "nome": "front-2", "dir": "frontend" },
+    "6": { "nome": "infra", "dir": "infra" }
+  },
+  "tarefas": [
+    {
+      "id": "T001", "pane": 1, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/database/connection.ts com PostgreSQL via pg, pool de conexões. Crie src/database/migrations.ts com tabelas: users, products, categories, orders, order_items, reviews, addresses, coupons, cart_items. Crie src/database/seed.ts com dados realistas."
+    },
+    {
+      "id": "T002", "pane": 2, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/validators/user.ts (register, login, update profile), src/validators/product.ts (create, update, search filters), src/validators/order.ts (create, update status), src/validators/review.ts (create, update), src/validators/address.ts (create, update), src/validators/coupon.ts (create, validate). Todos com Zod."
+    },
+    {
+      "id": "T003", "pane": 4, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/types/index.ts com interfaces User, Product, Category, Order, OrderItem, Review, Address, Coupon, CartItem, SearchFilters, PaginatedResponse, OrderStatus. Crie src/api/client.ts com axios. Crie src/api/auth.ts, src/api/products.ts, src/api/orders.ts, src/api/reviews.ts, src/api/cart.ts, src/api/admin.ts."
+    },
+    {
+      "id": "T004", "pane": 5, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie componentes UI base: Button, Input, Select, Modal, Loading, ErrorMessage, Badge, Rating, PriceTag, QuantitySelector, Pagination, SearchBar, Toast. Crie layout: Header, Footer, Sidebar, MobileMenu, Breadcrumb. Crie utils/formatters.ts."
+    },
+    {
+      "id": "T005", "pane": 6, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie infra/docker-compose.yml com PostgreSQL, Redis, MinIO (S3-compatible). Crie infra/Dockerfile.backend e infra/Dockerfile.frontend. Crie infra/nginx.conf como reverse proxy. Crie infra/.env.example com todas as variáveis."
+    },
+    {
+      "id": "T006", "pane": 3, "deps": [],
+      "prompt": "Leia o arquivo ../orchestration/context.md para entender o projeto. Crie src/services/email.ts (nodemailer, templates para confirmação de pedido, reset de senha, boas-vindas). Crie src/services/storage.ts (upload para MinIO/S3, resize de imagens com sharp). Crie src/services/cache.ts (Redis client, cache helpers)."
+    },
+    {
+      "id": "T007", "pane": 1, "deps": ["T001"],
+      "prompt": "Usando o database que você criou, crie src/index.ts com Express na porta 3001. Configure cors, helmet, express.json(), cookie-parser, rate-limiter. Crie src/middleware/errorHandler.ts, src/middleware/auth.ts (JWT verify), src/middleware/upload.ts (multer + S3). Chame migrations no startup."
+    },
+    {
+      "id": "T008", "pane": 4, "deps": ["T003"],
+      "prompt": "Usando os tipos e API client que você criou, crie src/hooks/useAuth.ts (login, register, logout, useCurrentUser), src/hooks/useProducts.ts (useProducts com paginação e filtros, useProduct por id, useCreateProduct, useUpdateProduct), src/hooks/useCart.ts (useCart, useAddToCart, useRemoveFromCart, useUpdateQuantity)."
+    },
+    {
+      "id": "T009", "pane": 4, "deps": ["T008"],
+      "prompt": "Crie src/hooks/useOrders.ts (useOrders, useOrder, useCreateOrder, useUpdateOrderStatus), src/hooks/useReviews.ts (useProductReviews, useCreateReview), src/hooks/useAdmin.ts (useDashboardStats, useAdminProducts, useAdminOrders, useAdminUsers). Crie src/hooks/useCoupons.ts."
+    },
+    {
+      "id": "T010", "pane": 1, "deps": ["T007", "T002"],
+      "prompt": "Usando o Express server e os validators que o outro agente criou, crie src/routes/auth.ts com: POST /api/auth/register, POST /api/auth/login (JWT), POST /api/auth/logout, GET /api/auth/me, POST /api/auth/forgot-password, POST /api/auth/reset-password. Registre no index.ts."
+    },
+    {
+      "id": "T011", "pane": 2, "deps": ["T007", "T002"],
+      "prompt": "Leia src/index.ts para entender o server. Crie src/routes/products.ts: GET /api/products (paginação, filtros por categoria/preço/rating/search), GET /api/products/:id (com reviews), POST /api/products (admin, upload imagens), PUT /api/products/:id, DELETE /api/products/:id. GET /api/categories. NÃO mexa no index.ts."
+    },
+    {
+      "id": "T012", "pane": 2, "deps": ["T011"],
+      "prompt": "Crie src/routes/reviews.ts: GET /api/products/:id/reviews, POST /api/products/:id/reviews (auth required, 1 review por user por produto), PUT /api/reviews/:id, DELETE /api/reviews/:id. Crie src/routes/cart.ts: GET /api/cart, POST /api/cart/items, PUT /api/cart/items/:id, DELETE /api/cart/items/:id, DELETE /api/cart (limpar). NÃO mexa no index.ts."
+    },
+    {
+      "id": "T013", "pane": 1, "deps": ["T010"],
+      "prompt": "Crie src/routes/orders.ts: POST /api/orders (criar a partir do cart, aplicar cupom, calcular frete), GET /api/orders (user orders), GET /api/orders/:id, PATCH /api/orders/:id/status (admin), PATCH /api/orders/:id/cancel. Crie src/routes/addresses.ts: CRUD completo. Registre orders e addresses no index.ts."
+    },
+    {
+      "id": "T014", "pane": 3, "deps": ["T007", "T006"],
+      "prompt": "Usando os services que você criou e o server, crie src/routes/coupons.ts: POST /api/coupons (admin), GET /api/coupons, POST /api/coupons/validate (verifica validade, uso máximo, valor mínimo). Crie src/routes/admin.ts: GET /api/admin/dashboard (stats), GET /api/admin/reports/sales, GET /api/admin/reports/products. NÃO mexa no index.ts."
+    },
+    {
+      "id": "T015", "pane": 3, "deps": ["T014"],
+      "prompt": "Crie src/routes/webhooks.ts: POST /api/webhooks/payment (simular callback de pagamento, atualizar status do pedido). Crie src/jobs/cleanup.ts (limpar carts abandonados > 7 dias). Registre coupons, admin e webhooks no index.ts. Registre também products, reviews e cart routers do pane 2."
+    },
+    {
+      "id": "T016", "pane": 6, "deps": ["T005"],
+      "prompt": "Usando o docker-compose que você criou, crie infra/scripts/init-db.sql (criar database e user). Crie infra/scripts/backup.sh (pg_dump automatizado). Crie infra/monitoring/docker-compose.monitoring.yml com Prometheus + Grafana. Crie infra/grafana/dashboards/api.json com dashboard básico."
+    },
+    {
+      "id": "T017", "pane": 5, "deps": ["T004", "T008"],
+      "prompt": "Usando os hooks e componentes UI que você já criou, crie src/pages/HomePage.tsx (hero banner, produtos em destaque, categorias, promoções). Crie src/components/products/ProductCard.tsx (imagem, nome, preço, rating, botão add to cart). Crie src/components/products/ProductGrid.tsx (grid responsivo com loading skeleton)."
+    },
+    {
+      "id": "T018", "pane": 5, "deps": ["T017"],
+      "prompt": "Crie src/pages/ProductsPage.tsx (listagem com filtros laterais: categoria, faixa de preço, rating mínimo, ordenação). Crie src/pages/ProductDetailPage.tsx (galeria de imagens, descrição, reviews, produtos relacionados, add to cart com quantity). Crie src/components/products/ImageGallery.tsx com thumbnails."
+    },
+    {
+      "id": "T019", "pane": 4, "deps": ["T009", "T004"],
+      "prompt": "Usando os hooks e componentes UI, crie src/pages/CartPage.tsx (lista de items, quantity selector, remover, subtotal, cupom input, frete estimado, botão checkout). Crie src/components/cart/CartItem.tsx, src/components/cart/CartSummary.tsx, src/components/cart/CouponInput.tsx."
+    },
+    {
+      "id": "T020", "pane": 4, "deps": ["T019"],
+      "prompt": "Crie src/pages/CheckoutPage.tsx (multi-step: endereço → pagamento → confirmação). Crie src/components/checkout/AddressForm.tsx, src/components/checkout/PaymentForm.tsx (simulado), src/components/checkout/OrderSummary.tsx, src/components/checkout/StepIndicator.tsx."
+    },
+    {
+      "id": "T021", "pane": 5, "deps": ["T018"],
+      "prompt": "Crie src/pages/auth/LoginPage.tsx e src/pages/auth/RegisterPage.tsx (formulários com validação, link entre eles). Crie src/pages/auth/ForgotPasswordPage.tsx e src/pages/auth/ResetPasswordPage.tsx. Crie src/components/auth/AuthGuard.tsx (redirect se não logado)."
+    },
+    {
+      "id": "T022", "pane": 5, "deps": ["T021"],
+      "prompt": "Crie src/pages/account/ProfilePage.tsx (editar nome, email, senha). Crie src/pages/account/AddressesPage.tsx (CRUD de endereços). Crie src/pages/account/OrdersPage.tsx (lista de pedidos com status). Crie src/pages/account/OrderDetailPage.tsx (items, tracking, cancelar)."
+    },
+    {
+      "id": "T023", "pane": 4, "deps": ["T020"],
+      "prompt": "Crie src/pages/admin/DashboardPage.tsx (cards com stats: vendas hoje/semana/mês, pedidos pendentes, produtos ativos, novos usuários). Crie src/components/admin/SalesChart.tsx (Recharts BarChart), src/components/admin/RecentOrders.tsx (tabela últimos 10 pedidos)."
+    },
+    {
+      "id": "T024", "pane": 4, "deps": ["T023"],
+      "prompt": "Crie src/pages/admin/ProductsAdminPage.tsx (tabela com busca, paginação, botões editar/excluir). Crie src/pages/admin/ProductFormPage.tsx (criar/editar produto com upload de múltiplas imagens, categorias, variantes). Crie src/pages/admin/OrdersAdminPage.tsx (tabela com filtros por status, atualizar status)."
+    },
+    {
+      "id": "T025", "pane": 6, "deps": ["T016"],
+      "prompt": "Usando o monitoring que você criou, crie infra/prometheus/prometheus.yml (scrape configs para backend e node-exporter). Crie infra/alertmanager/config.yml (alertas para high error rate, high latency, disk usage). Crie infra/scripts/deploy.sh (build + docker-compose up -d). Crie infra/scripts/health-check.sh."
+    },
+    {
+      "id": "T026", "pane": 3, "deps": ["T015"],
+      "prompt": "Crie src/services/search.ts (full-text search com PostgreSQL tsvector, indexação automática de produtos). Crie src/services/recommendations.ts (produtos relacionados por categoria e histórico de compras). Crie src/routes/search.ts: GET /api/search?q= com autocomplete. Registre no index.ts."
+    },
+    {
+      "id": "T027", "pane": 5, "deps": ["T022"],
+      "prompt": "Crie src/pages/admin/CouponsAdminPage.tsx (CRUD de cupons com tipo percentual/fixo, validade, uso máximo). Crie src/pages/admin/UsersAdminPage.tsx (lista de usuários, toggle admin, desativar conta). Crie src/components/admin/AdminSidebar.tsx (navegação admin separada)."
+    },
+    {
+      "id": "T028", "pane": 1, "deps": ["T013"],
+      "prompt": "Crie src/routes/notifications.ts: GET /api/notifications (user notifications), PATCH /api/notifications/:id/read, POST /api/notifications/read-all. Crie src/services/notification.ts (criar notificação quando pedido muda de status, quando review é respondida). Registre no index.ts."
+    },
+    {
+      "id": "T029", "pane": 4, "deps": ["T024"],
+      "prompt": "Crie src/main.tsx (React.StrictMode, QueryClientProvider, BrowserRouter). Crie src/App.tsx com todas as rotas: /, /products, /products/:id, /cart, /checkout, /login, /register, /forgot-password, /reset-password, /account/*, /admin/*. AuthGuard nas rotas protegidas. Crie src/index.css com Tailwind."
+    },
+    {
+      "id": "T030", "pane": 2, "deps": ["T012"],
+      "prompt": "Crie src/routes/wishlist.ts: GET /api/wishlist, POST /api/wishlist/:productId, DELETE /api/wishlist/:productId. Crie src/services/analytics.ts (track page views, product views, search queries). Crie src/routes/analytics.ts: POST /api/analytics/track, GET /api/admin/analytics. Registre no index.ts."
+    }
+  ]
+}

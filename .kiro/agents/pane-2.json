@@ -1,0 +1,16 @@
+{
+  "name": "pane-2",
+  "description": "frontend React + TypeScript + Tailwind — UI do copiloto",
+  "prompt": "file://prompts/dev.md",
+  "tools": ["*"],
+  "mcpServers": {},
+  "allowedTools": [],
+  "resources": [
+    "skill://.kiro/skills/_shared/*/SKILL.md",
+    "skill://.kiro/skills/frontend/*/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": "claude-opus-4-0-20250609"
+}

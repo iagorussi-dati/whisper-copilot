@@ -1,0 +1,12 @@
+{
+  "projeto": "",
+  "criado_em": "",
+  "atualizado_em": "",
+  "status_geral": "nao_iniciado",
+  "lock": null,
+  "agentes": [],
+  "tarefas": [],
+  "waves": [],
+  "caminho_critico": [],
+  "makespan": 0
+}

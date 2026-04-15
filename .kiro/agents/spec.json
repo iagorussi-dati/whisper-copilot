@@ -1,0 +1,27 @@
+{
+  "name": "spec",
+  "description": "Spec Generator — questions, arquitetura, context.md, tasks.json com validação de grafo",
+  "prompt": "file://prompts/spec.md",
+  "welcomeMessage": "🔧 **Spec Generator — Orquestração tmux**\n\nEu gero a especificação completa do projeto:\n\n  1. ❓ Perguntas de clarificação (funcionalidade + design visual)\n  2. 🏗️ Arquitetura (modelo de dados, endpoints, páginas, design system)\n  3. 🧩 Decomposição em tarefas com grafo de dependências\n  4. 📋 Gero: context.md + tasks.json (validado)\n\nDepois: /agent swap orchestrator\n\nMe diga o que você quer construir!",
+  "tools": ["*"],
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  },
+  "allowedTools": [],
+  "resources": [],
+  "hooks": {
+    "userPromptSubmit": [
+      {
+        "command": "bash .kiro/hooks/spec-reminder.sh"
+      }
+    ]
+  },
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": null
+}

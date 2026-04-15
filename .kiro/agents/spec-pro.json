@@ -1,0 +1,33 @@
+{
+  "name": "spec-pro",
+  "description": "Spec Pro — spec avançado para projetos complexos com APIs externas, bibliotecas, infra AWS e credenciais",
+  "prompt": "file://prompts/spec-pro.md",
+  "welcomeMessage": "🔧 **Spec Pro — Projetos Complexos**\n\nEu gero specs completas para projetos que usam:\n\n  1. ❓ Perguntas (funcionalidade + integrações + infra)\n  2. 🔍 Research de bibliotecas e APIs (npm, GitHub, Context7)\n  3. 🏗️ Arquitetura (modelo de dados, endpoints, integrações, credenciais)\n  4. 🧩 Decomposição em tarefas com grafo de dependências\n  5. 📋 Gero: context.md + tasks.json + integrations.md + .env.example + credentials.md\n\nDepois: /agent swap orchestrator\n\nMe diga o que você quer construir!",
+  "tools": ["*"],
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"],
+      "disabled": false,
+      "autoApprove": []
+    },
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/fetch-mcp"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  },
+  "allowedTools": [],
+  "resources": [],
+  "hooks": {
+    "userPromptSubmit": [
+      {
+        "command": "bash .kiro/hooks/spec-pro-reminder.sh"
+      }
+    ]
+  },
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": null
+}

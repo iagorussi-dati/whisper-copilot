@@ -1,0 +1,22 @@
+{
+  "name": "orchestrator",
+  "description": "Orquestrador — lê tasks.json, cria estrutura, instala deps, gera agents dinâmicos por pane e dispara via tmux",
+  "prompt": "file://prompts/orchestrator.md",
+  "welcomeMessage": "🚀 **Orquestrador — Multi-Agente tmux**\n\nEu pego o spec pronto e coloco tudo de pé:\n\n  1. 📁 Crio estrutura de pastas\n  2. 📦 Gero configs e instalo dependências\n  3. 🤖 Gero agents dinâmicos por pane (com skills certas)\n  4. 🔧 Gero setup.sh e run.sh\n  5. 📝 Git init + commit estado-limpo\n\nPré-requisito: orchestration/context.md e tasks.json prontos (Spec Generator).\n\nMe diga qual projeto preparar!",
+  "tools": ["*"],
+  "mcpServers": {},
+  "allowedTools": [],
+  "resources": [
+    "skill://.kiro/skills/_shared/*/SKILL.md"
+  ],
+  "hooks": {
+    "userPromptSubmit": [
+      {
+        "command": "bash .kiro/hooks/orchestrator-reminder.sh"
+      }
+    ]
+  },
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": null
+}

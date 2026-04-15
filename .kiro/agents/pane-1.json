@@ -1,0 +1,16 @@
+{
+  "name": "pane-1",
+  "description": "backend Rust (Tauri) — captura de áudio, transcrição, LLM",
+  "prompt": "file://prompts/dev.md",
+  "tools": ["*"],
+  "mcpServers": {},
+  "allowedTools": [],
+  "resources": [
+    "skill://.kiro/skills/_shared/*/SKILL.md",
+    "skill://.kiro/skills/backend/*/SKILL.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "includeMcpJson": false,
+  "model": "claude-opus-4-0-20250609"
+}
